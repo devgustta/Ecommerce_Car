@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../style/product.css" rel="stylesheet" />
+    <title>Produto</title>
+</head>
+<body onload="load()">
+    <!-- 🔹 NAVBAR -->
+    <nav>
+        <ul id="navbar-left">
+            <li class="menu"><a href="#">Mais Vendidos</a></li>
+            <li class="menu"><a href="#">Promoções</a></li>
+            <li class="menu"><a href="#">Open Box</a></li>
+        </ul>
+
+        <ul id="navbar-right">
+            <li id="cart-container">
+                <img src="cart.png" alt="Carrinho" id="cart-icon">
+            </li>
+            <li id="login-container">
+                <a href="index.html">Login</a>
+                <img src="login.png" alt="Login">
+            </li>
+        </ul>
+    </nav>
+
+    <!-- 🔹 CONTEÚDO PRINCIPAL -->
+    <div id="container-product">
+        <img src="#" width="380" height="200" alt="Produto">
+        
+        <div id="infos" data-id="#">
+            <h2 id="ProductName" >Produto</h2>
+            <p id="price">R$ 00,0</p>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. 
+               Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit
+               in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit
+               anim id est laborum.</p>
+
+            <button id="buyButton" onclick="putOnCar()">COMPRAR</button>
+            <button id="cartButton">ADICIONAR AO CARRINHO</button>
+        </div>
+    </div>
+
+    <hr>
+    <br>
+    <form id="comment-form">
+        <label for="comment">Insira um comentário</label><br>
+        <textarea 
+            name="comentario" 
+            rows="5" 
+            cols="50" 
+            placeholder="Digite seu comentário aqui..."
+            style="resize: vertical; width: 20%; display: block; margin: auto;"
+            id="comment"
+        ></textarea>
+        <button id="comment-button" onclick="addComment()">COMENTAR</button>
+    </form>
+
+    <div class="comment-session">
+
+    </div>
+
+    <script src="../script/scriptProduct.js"></script>
+</body>
+</html>

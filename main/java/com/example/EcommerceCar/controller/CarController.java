@@ -19,12 +19,6 @@ public class CarController {
     @Autowired
     CarService carService;
 
-    @GetMapping("/product/{id}")
-    public ResponseEntity<List<Products>> listAllProducts(@PathVariable Long id){
-        List<Products> list = this.carService.findAllById(id);
-
-        return ResponseEntity.ok().body(list);
-    }
 
     // mexer nessa rota, quando estiver implementado autenticação do usuario para pegar o id do usuario autenticado
     @PostMapping("/{id}")

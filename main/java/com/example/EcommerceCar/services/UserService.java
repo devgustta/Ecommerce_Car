@@ -44,30 +44,19 @@ public class UserService {
 
     @Transactional
     public User createUser(User obj) {
-        System.out.println("=== INICIANDO createUser ===");
-        System.out.println("Usuario recebido: " + obj.getName() + " - " + obj.getEmail());
-
         obj.setId(null);
         obj.setPassword(this.bCryptPasswordEncoder.encode(obj.getPassword()));
-        System.out.println("Senha criptografada");
 
-        // 1. Salva o usuário SEM carrinho
-        System.out.println("Salvando usuario...");
         User savedUser = userRepositorie.save(obj);
-        System.out.println("Usuario salvo com ID: " + savedUser.getId());
 
-        // 2. Cria e salva o carrinho
-        System.out.println("Criando carrinho...");
         Car carrinho = new Car();
         carrinho.setUser(savedUser);
         carrinho = carRepositorie.save(carrinho);
-        System.out.println("Carrinho salvo com ID: " + carrinho.getId());
+
 
         // 3. Atualiza o usuário com o carrinho
-        System.out.println("Atualizando usuario com carrinho...");
         savedUser.setCarrinho(carrinho);
         User finalUser = userRepositorie.save(savedUser);
-        System.out.println("Usuario atualizado com sucesso!");
 
         return finalUser;
     }

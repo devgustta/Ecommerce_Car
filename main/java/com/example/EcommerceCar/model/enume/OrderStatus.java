@@ -1,5 +1,10 @@
 package com.example.EcommerceCar.model.enume;
 
+import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
 public enum OrderStatus {
     PENDENTE("Pendente"),
     CANCELADO("Cancelado"),

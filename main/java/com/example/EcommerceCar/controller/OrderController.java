@@ -23,11 +23,11 @@ public class OrderController {
     OrderService orderService;
 
     @PostMapping("/{id}")
-    public ResponseEntity<Car> generateOrder(@Valid @PathVariable Long id){
+    public ResponseEntity<Order> generateOrder(@Valid @PathVariable Long id){
 
         Order order = orderService.order(id);
 
-        return ResponseEntity.ok().body(order.getCarrinho());
+        return ResponseEntity.ok().body(order);
     }
 
 }

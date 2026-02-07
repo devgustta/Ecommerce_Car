@@ -16,6 +16,6 @@ public class ProductUpdateDTO {
     @NotBlank
     private String name;
 
-    private Double price;
+    private Long price;
 
 }

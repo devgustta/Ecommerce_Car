@@ -22,6 +22,12 @@ import java.util.stream.Collectors;
 @Data
 public class User {
 
+    /*
+    * adicionar ao usuario cpf, e endereco
+    *
+    * e criar um model seller(vendedor)
+    * */
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

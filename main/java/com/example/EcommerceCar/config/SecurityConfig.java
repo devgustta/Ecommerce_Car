@@ -21,14 +21,11 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
-import java.util.Arrays;
+import java.util.List;
 
 @Configuration
-@EnableWebMvc
 @EnableMethodSecurity(securedEnabled = true)
 public class SecurityConfig {
-
-    private AuthenticationManager authenticationManager;
 
     @Autowired
     private UserDetailsService userDetailsService;
@@ -36,52 +33,89 @@ public class SecurityConfig {
     @Autowired
     private JWTUtil jwtUtil;
 
+    private AuthenticationManager authenticationManager;
+
+    // Rotas públicas (não exigem token)
     private static final String[] PUBLIC_MATCHERS = {
-            "/"
+            "/",
+            "/sucesso.html",
+            "/redirect/**",
+            "/products","/",
+            "/home",
+            "/login",
+            "/produto",
+            "/pages/**",
+            "/script/**",
+            "/style/**",
+            "/index"
     };
 
     private static final String[] PUBLIC_MATCHERS_POST = {
-            "/user", // rota para poder fazer a criaçao de um usuario
-            "/login/**" // essa rota é abstrata, o proprio Spring que cria
+            "/user",   // criação de usuário
+            "/login/**", // endpoint de login (criado automaticamente pelo filtro)
+            "/login",
+            "/stripe/webhook"
     };
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-        AuthenticationManagerBuilder authenticationManagerBuilder = http
-                .getSharedObject(AuthenticationManagerBuilder.class);
+        AuthenticationManagerBuilder authBuilder =
+                http.getSharedObject(AuthenticationManagerBuilder.class);
 
-        authenticationManagerBuilder.userDetailsService(this.userDetailsService)
+        authBuilder.userDetailsService(userDetailsService)
                 .passwordEncoder(bCryptPasswordEncoder());
 
-        this.authenticationManager = authenticationManagerBuilder.build();
+        authenticationManager = authBuilder.build();
 
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource())) // ✅ ADICIONA ISSO
+                // 🔓 CORS e CSRF
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
+
+                // 🔐 Regras de autorização
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // necessário pro CORS (preflight)
                         .requestMatchers(HttpMethod.POST, PUBLIC_MATCHERS_POST).permitAll()
                         .requestMatchers(PUBLIC_MATCHERS).permitAll()
                         .anyRequest().authenticated()
-                ).authenticationManager(authenticationManager)
+                )
+
+                // ⚙️ Gerenciamento de autenticação e sessão
+                .authenticationManager(authenticationManager)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 );
 
-        http.addFilter(new JWTAuthenticationFilter(this.authenticationManager, this.jwtUtil));
-        http.addFilter(new JWTAuthorizationFilter(this.authenticationManager, this.jwtUtil, this.userDetailsService));
+        // 🔑 Filtros JWT
+        http.addFilter(new JWTAuthenticationFilter(authenticationManager, jwtUtil));
+        http.addFilter(new JWTAuthorizationFilter(authenticationManager, jwtUtil, userDetailsService));
 
         return http.build();
     }
 
     @Bean
-    CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration().applyPermitDefaultValues();
-        configuration.setAllowedMethods(Arrays.asList("POST", "GET", "PUT", "DELETE", "OPTIONS")); // ✅ ADICIONA OPTIONS
-        configuration.setAllowedOrigins(Arrays.asList("*")); // ✅ PERMITE TODAS ORIGENS
-        configuration.setAllowedHeaders(Arrays.asList("*")); // ✅ PERMITE TODOS HEADERS
-        final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+
+        // 🌐 Permite seu frontend local
+        config.setAllowedOriginPatterns(List.of("*")); // permite qualquer origem (para debug)
+
+
+        // Métodos permitidos
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+
+        // Cabeçalhos permitidos
+        config.setAllowedHeaders(List.of("*"));
+
+        // Cabeçalhos expostos (para o frontend conseguir ler o Authorization)
+        config.addExposedHeader("Authorization");
+
+        // Permitir envio de cookies / credenciais
+        config.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
         return source;
     }
 

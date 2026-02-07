@@ -28,7 +28,7 @@ public class JWTUtil {
 
         List<String> roles = authorities.stream()
                 .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toList());
+                .collect(Collectors.toList()); // Pegando as Roles do usuario
 
         SecretKey key = getKeyBySecret();
         return Jwts.builder()

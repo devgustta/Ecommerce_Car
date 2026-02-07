@@ -10,25 +10,27 @@ import lombok.NoArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity
+
 @Table(name = "car_ecommerce")
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
+@Entity
 public class Car {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(unique = true)
     private Long id;
 
-    @ManyToMany(mappedBy = "cars")
-    private List<Products> products = new ArrayList<>();
+    @OneToMany(mappedBy = "car")
+    private List<CartItem> cartItems = new ArrayList<>();
 
     @OneToOne(mappedBy = "carrinho") // ✅ MappedBy aponta para o campo "carrinho" em User
     private User user;
 
     @OneToMany(mappedBy = "carrinho") // ✅ Correto: aponta para o campo "carrinho" em Order
-    private List<Order> orders; // ❗ Mudei de "order" para "orders" (plural)
+    private List<Order> orders = new ArrayList<>();
 
 
 }

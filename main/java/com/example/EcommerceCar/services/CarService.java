@@ -2,16 +2,19 @@ package com.example.EcommerceCar.services;
 
 
 import com.example.EcommerceCar.model.Car;
+import com.example.EcommerceCar.model.CartItem;
 import com.example.EcommerceCar.model.Products;
 import com.example.EcommerceCar.model.User;
 import com.example.EcommerceCar.model.dtos.CarCreateDTO;
 import com.example.EcommerceCar.repositories.CarRepositorie;
+import com.example.EcommerceCar.repositories.CartItemRepositorie;
 import com.example.EcommerceCar.repositories.ProductsRepositorie;
 import com.example.EcommerceCar.security.UserSpringSecurity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -24,6 +27,9 @@ public class CarService {
 
     @Autowired
     ProductsRepositorie productsRepositorie;
+
+    @Autowired
+    CartItemRepositorie cartItemRepositorie;
 
     public Car findById(Long id){
         Optional<Car> car =  this.carRepositorie.findById(id);
@@ -46,15 +52,6 @@ public class CarService {
         return carRepositorie.save(car);
     }
 
-    public List<Products>findAllById(Long id){
-        UserSpringSecurity userSpringSecurity = UserService.authenticated(); // verificando se o usuario está autenticado
-        if (Objects.isNull(userSpringSecurity) ){
-            throw new RuntimeException("Acesso negado");
-        }
-        findById(id);
-        List<Products> listProd = this.productsRepositorie.findByCars_Id(id);
-        return listProd;
-    }
 
    /* @Transactional
     public Car createCar(Car name){
@@ -66,27 +63,68 @@ public class CarService {
     }
     */
 
+    // Passando o Id do produto como parametro
     @Transactional
-    public Car addProduct(Long id){
-        UserSpringSecurity userSpringSecurity = UserService.authenticated(); // verificando se o usuario está autenticado
-        if (Objects.isNull(userSpringSecurity) ){
+    public Car addProduct(Long productId) {
+        // 1. Usuário autenticado
+        UserSpringSecurity userSpringSecurity = UserService.authenticated();
+        if (Objects.isNull(userSpringSecurity)) {
             throw new RuntimeException("Acesso negado");
         }
-        Products product = productsRepositorie.findById(id)
-                .orElseThrow(() -> new RuntimeException("Produto inexistente! Id do produto: " + id));
-        Car carrinho = carRepositorie.findCarByUserId(userSpringSecurity.getId());
 
+        Long userId = userSpringSecurity.getId();
+
+        // 2. Busca o produto
+        Products product = productsRepositorie.findById(productId)
+                .orElseThrow(() -> new RuntimeException("Produto inexistente! Id: " + productId));
+
+        // 3. Busca o carrinho do usuário
+        Car carrinho = carRepositorie.findCarByUserId(userId);
         if (Objects.isNull(carrinho)) {
-            throw new RuntimeException("Carrinho não encontrado para o usuário " + userSpringSecurity.getId());
+            throw new RuntimeException("Carrinho não encontrado para o usuário " + userId);
         }
 
-        product.getCars().add(carrinho); // como eu não estou criando um product e nem alterando o mesmo, não preciso usar o save do product, o sprinf ja faz o cascade automatico
-        carrinho.getProducts().add(product);
+        // Garante que a lista de itens nunca seja null
+        if (carrinho.getCartItems() == null) {
+            carrinho.setCartItems(new ArrayList<>());
+        }
+
+        // 4. VERIFICA SE O PRODUTO JÁ ESTÁ NO CARRINHO
+        Optional<CartItem> itemExistente = carrinho.getCartItems().stream()
+                .filter(item -> productId.equals(item.getProduct().getId()))
+                .findFirst();
+
+        if (itemExistente.isPresent()) {
+            // Produto já existe → só aumenta a quantidade
+            CartItem item = itemExistente.get();
+            item.setQuantity(item.getQuantity() + 1);
+            cartItemRepositorie.save(item);
+        } else {
+            // Produto NÃO existe → cria novo item
+            CartItem novoItem = new CartItem();
+            novoItem.setProduct(product);
+            novoItem.setQuantity(1);
+            novoItem.setCar(carrinho); // relação bidirecional (se tiver)
+
+            carrinho.getCartItems().add(novoItem);
+            cartItemRepositorie.save(novoItem);
+        }
+
+        // 5. Atualiza o produto (se precisar adicionar referência ao carrinho)
+        if (product.getCars() == null) {
+            product.setCars(new ArrayList<>());
+        }
+        if (!product.getCars().contains(carrinho.getId())) {
+            product.getCars().add(carrinho.getId());
+        }
+
+        // 6. Salva (só precisa salvar o carrinho, graças ao cascade)
         carrinho = carRepositorie.save(carrinho);
+        productsRepositorie.save(product); // se precisar mesmo
+
 
         return carrinho;
     }
-
 
 
 

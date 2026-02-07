@@ -25,13 +25,8 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<Void> createUser(@Valid @RequestBody UserCreateDTO obj){
-        System.out.println("=== CONTROLLER CHAMADO ===");
-        System.out.println("DTO recebido: " + obj.getName() + " - " + obj.getEmail());
-
         User user = this.userService.fromDTO(obj);
         User newUser = this.userService.createUser(user);
-
-        System.out.println("Usuario criado com ID: " + newUser.getId());
 
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(newUser.getId()).toUri();
@@ -45,6 +40,16 @@ public class UserController {
         userService.updateUser(user, id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/home")
+    public String home(){
+        return "forward:/pages/home.html";
+    }
+
+    @GetMapping("/auth")
+    public String login(){
+        return "forward:/pages/index.html";
     }
 
 }

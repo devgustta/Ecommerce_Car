@@ -39,5 +39,11 @@ public class ProductService {
         return obj;
     }
 
+    public List<Products>loadProducts(){
+        List<Products> productsList = productsRepositorie.findSixElements();
+
+        return productsList;
+    }
+
 
 }
